@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Island Builder</title>
+  <meta name="description" content="Full-screen hyperrealistic Sand, Snow, and Water physical continuum simulation and interactive 3D Island Builder." />
+  <meta property="og:title" content="CONTINUUM — Sand · Snow · Water &amp; Island Builder" />
+  <meta property="og:description" content="Full-screen hyperrealistic Sand, Snow, and Water physical continuum simulation and interactive 3D Island Builder." />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body class="island-mode">
+  <!-- Edge-to-Edge Fullscreen Simulation Canvas -->
+  <main id="canvas-container" aria-label="Interactive Surface and 3D Island Canvas"></main>
+
+  <!-- Minimal Monochrome Cursor Reticle -->
+  <div id="cursor-reticle" aria-hidden="true"></div>
+
+  <!-- Minimal Monochrome Top Bar (Helvetica Neue) -->
+  <header class="hud-minimal-top">
+    <!-- Top-Level Mode Tabs -->
+    <div class="seg-group tab-switcher" role="tablist" aria-label="Mode Tabs">
+      <button id="tab-surface" class="seg-btn tab-btn" role="tab" aria-selected="false">Surface</button>
+      <button id="tab-island" class="seg-btn tab-btn active" role="tab" aria-selected="true">Island Builder</button>
+    </div>
+
+    <div class="seg-divider"></div>
+
+    <!-- TAB 1 CONTROLS: SURFACE CONTINUUM (SAND · SNOW · WATER) -->
+    <div id="controls-surface" class="tab-controls hidden">
+      <div class="seg-group" role="group" aria-label="Material Medium">
+        <button id="btn-mat-sand" class="seg-btn active" data-material="0">Sand</button>
+        <button id="btn-mat-snow" class="seg-btn" data-material="1">Snow</button>
+        <button id="btn-mat-water" class="seg-btn" data-material="2">Water</button>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="seg-group desktop-only-control" role="group" aria-label="Drawing Tool">
+        <button id="btn-tool-finger" class="seg-btn active" data-tool="0">Stylus</button>
+        <button id="btn-tool-rake" class="seg-btn" data-tool="1">Rake</button>
+        <button id="btn-tool-stone" class="seg-btn" data-tool="2">Impact</button>
+        <button id="btn-tool-smooth" class="seg-btn" data-tool="3">Smooth</button>
+        <button id="btn-tool-weather" class="seg-btn" data-tool="4">Weather</button>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="slider-group desktop-only-control">
+        <label class="mini-slider">
+          <span>Size</span>
+          <input id="slider-radius" type="range" min="0.015" max="0.12" step="0.002" value="0.046" />
+        </label>
+        <label class="mini-slider">
+          <span>Depth</span>
+          <input id="slider-strength" type="range" min="0.25" max="2.20" step="0.05" value="1.00" />
+        </label>
+        <label class="mini-slider">
+          <span>Light</span>
+          <input id="slider-sun-elev" type="range" min="10" max="75" step="1" value="26" />
+        </label>
+        <label class="mini-slider">
+          <span>Angle</span>
+          <input id="slider-sun-azim" type="range" min="0" max="360" step="1" value="135" />
+        </label>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="seg-group desktop-only-control">
+        <button id="btn-action-stones" class="seg-btn">Stones</button>
+        <button id="btn-action-reset" class="seg-btn">Clear</button>
+      </div>
+    </div>
+
+    <!-- TAB 2 CONTROLS: INTERACTIVE 3D PHYSICAL ISLAND BUILDER -->
+    <div id="controls-island" class="tab-controls">
+      <div class="seg-group" role="group" aria-label="Island View Projection">
+        <button id="btn-isl-view-flat" class="seg-btn" data-island-view="flat">Flat</button>
+        <button id="btn-isl-view-globe" class="seg-btn active" data-island-view="globe">Globe</button>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="seg-group desktop-only-control" role="group" aria-label="Island Elements">
+        <button id="btn-isl-sand" class="seg-btn active" data-island-el="sand">Sand</button>
+        <button id="btn-isl-water" class="seg-btn" data-island-el="water">Water</button>
+        <button id="btn-isl-trees" class="seg-btn" data-island-el="trees">Trees</button>
+        <button id="btn-isl-rocks" class="seg-btn" data-island-el="rocks">Rocks</button>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="seg-group desktop-only-control" role="group" aria-label="Island Draw Mode">
+        <button id="btn-isl-mode-area" class="seg-btn active" data-island-mode="area">Draw Area</button>
+        <button id="btn-isl-mode-brush" class="seg-btn" data-island-mode="brush">Brush</button>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="slider-group desktop-only-control">
+        <label class="mini-slider">
+          <span>Size</span>
+          <input id="slider-isl-radius" type="range" min="0.30" max="1.35" step="0.05" value="0.72" />
+        </label>
+        <label class="mini-slider">
+          <span>Sun</span>
+          <input id="slider-isl-elev" type="range" min="26" max="70" step="1" value="46" />
+        </label>
+        <label class="mini-slider">
+          <span>Angle</span>
+          <input id="slider-isl-azim" type="range" min="0" max="360" step="1" value="132" />
+        </label>
+      </div>
+
+      <div class="seg-divider desktop-only-control"></div>
+
+      <div class="seg-group desktop-only-control">
+        <button id="btn-isl-reset" class="seg-btn">Reset</button>
+        <button id="btn-isl-ocean" class="seg-btn">Empty</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="island-hint" class="island-hint">
+    Select <strong>Sand</strong>, <strong>Water</strong>, or <strong>Trees</strong> and draw anywhere on the <strong>3D Globe</strong> &nbsp;·&nbsp; Drag outside globe or Option/Right-drag to spin
+  </div>
+
+  <!-- MOBILE BOTTOM DOCK (Visible only on mobile / smaller screens) -->
+  <nav id="mobile-bottom-dock" class="mobile-bottom-dock" aria-label="Mobile Primary Controls">
+    <!-- Island Builder Primary Elements: Sand, Water, Trees, Rocks -->
+    <div id="mobile-dock-island" class="seg-group" role="group" aria-label="Island Elements">
+      <button class="seg-btn active" data-island-el="sand">Sand</button>
+      <button class="seg-btn" data-island-el="water">Water</button>
+      <button class="seg-btn" data-island-el="trees">Trees</button>
+      <button class="seg-btn" data-island-el="rocks">Rocks</button>
+    </div>
+
+    <!-- Surface Primary Tools (when Surface tab is active on mobile) -->
+    <div id="mobile-dock-surface" class="seg-group hidden" role="group" aria-label="Surface Tools">
+      <button class="seg-btn active" data-tool="0">Stylus</button>
+      <button class="seg-btn" data-tool="1">Rake</button>
+      <button class="seg-btn" data-tool="2">Impact</button>
+      <button class="seg-btn" data-tool="3">Smooth</button>
+    </div>
+
+    <div class="seg-divider"></div>
+
+    <!-- Filters / Controls Sheet Trigger Icon -->
+    <button id="btn-mobile-filters" class="seg-btn mobile-filter-btn" aria-label="Open Controls Sheet" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+        <circle cx="9" cy="6" r="2.5" fill="#0c0e12"></circle>
+        <circle cx="15" cy="12" r="2.5" fill="#0c0e12"></circle>
+        <circle cx="10" cy="18" r="2.5" fill="#0c0e12"></circle>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- MOBILE BOTTOM SHEET BACKDROP & DRAWER -->
+  <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop" aria-hidden="true"></div>
+
+  <aside id="mobile-bottom-sheet" class="mobile-bottom-sheet" aria-label="Additional Simulation Controls" aria-hidden="true">
+    <div class="mobile-sheet-handle" aria-hidden="true"></div>
+    <div class="mobile-sheet-header">
+      <span class="mobile-sheet-title">Controls</span>
+      <button id="btn-close-sheet" class="mobile-sheet-close" aria-label="Close Controls Sheet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ISLAND BUILDER SHEET CONTENT -->
+    <div id="sheet-controls-island" class="mobile-sheet-body">
+      <div class="sheet-row">
+        <span class="sheet-label">Draw Mode</span>
+        <div class="seg-group sheet-seg-group" role="group" aria-label="Island Draw Mode">
+          <button class="seg-btn active" data-island-mode="area">Draw Area</button>
+          <button class="seg-btn" data-island-mode="brush">Brush</button>
+        </div>
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Size</span>
+        <input id="slider-isl-radius-mobile" class="sheet-slider" type="range" min="0.30" max="1.35" step="0.05" value="0.72" />
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Sun</span>
+        <input id="slider-isl-elev-mobile" class="sheet-slider" type="range" min="26" max="70" step="1" value="46" />
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Angle</span>
+        <input id="slider-isl-azim-mobile" class="sheet-slider" type="range" min="0" max="360" step="1" value="132" />
+      </div>
+
+      <div class="sheet-actions">
+        <button id="btn-isl-reset-mobile" class="seg-btn sheet-action-btn">Reset</button>
+        <button id="btn-isl-ocean-mobile" class="seg-btn sheet-action-btn">Empty Ocean</button>
+      </div>
+    </div>
+
+    <!-- SURFACE CONTINUUM SHEET CONTENT -->
+    <div id="sheet-controls-surface" class="mobile-sheet-body hidden">
+      <div class="sheet-row">
+        <span class="sheet-label">Size</span>
+        <input id="slider-radius-mobile" class="sheet-slider" type="range" min="0.015" max="0.12" step="0.002" value="0.046" />
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Depth</span>
+        <input id="slider-strength-mobile" class="sheet-slider" type="range" min="0.25" max="2.20" step="0.05" value="1.00" />
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Light</span>
+        <input id="slider-sun-elev-mobile" class="sheet-slider" type="range" min="10" max="75" step="1" value="26" />
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-label">Angle</span>
+        <input id="slider-sun-azim-mobile" class="sheet-slider" type="range" min="0" max="360" step="1" value="135" />
+      </div>
+
+      <div class="sheet-actions">
+        <button id="btn-tool-weather-mobile" class="seg-btn sheet-action-btn" data-tool="4">Weather</button>
+        <button id="btn-action-stones-mobile" class="seg-btn sheet-action-btn">Stones</button>
+        <button id="btn-action-reset-mobile" class="seg-btn sheet-action-btn">Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
